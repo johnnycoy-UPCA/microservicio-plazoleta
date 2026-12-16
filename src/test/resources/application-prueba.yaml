@@ -40,3 +40,4 @@ seguridad:
     secreto: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
     duracion-minutos: 30
     maximo-intentos: 5
+    permitir-regeneracion-vigente: true

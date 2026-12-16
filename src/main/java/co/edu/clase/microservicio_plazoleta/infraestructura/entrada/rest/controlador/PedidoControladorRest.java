@@ -10,6 +10,7 @@ import co.edu.clase.microservicio_plazoleta.aplicacion.handler.EntregarPedidoHan
 import co.edu.clase.microservicio_plazoleta.aplicacion.handler.ListarPedidosHandler;
 import co.edu.clase.microservicio_plazoleta.aplicacion.handler.MarcarPedidoListoHandler;
 import co.edu.clase.microservicio_plazoleta.aplicacion.handler.RealizarPedidoHandler;
+import co.edu.clase.microservicio_plazoleta.aplicacion.handler.RegenerarPinPedidoHandler;
 import co.edu.clase.microservicio_plazoleta.infraestructura.entrada.rest.seguridad.UsuarioAutenticado;
 import co.edu.clase.microservicio_plazoleta.util.constantes.ConstantesApi;
 import co.edu.clase.microservicio_plazoleta.util.enumeraciones.EstadoPedido;
@@ -45,6 +46,7 @@ public class PedidoControladorRest {
 	private final MarcarPedidoListoHandler marcarPedidoListoHandler;
 	private final EntregarPedidoHandler entregarPedidoHandler;
 	private final CancelarPedidoHandler cancelarPedidoHandler;
+	private final RegenerarPinPedidoHandler regenerarPinPedidoHandler;
 
     public PedidoControladorRest(
             RealizarPedidoHandler realizarPedidoHandler,
@@ -52,7 +54,8 @@ public class PedidoControladorRest {
 			AsignarPedidoHandler asignarPedidoHandler,
 			MarcarPedidoListoHandler marcarPedidoListoHandler,
 			EntregarPedidoHandler entregarPedidoHandler,
-			CancelarPedidoHandler cancelarPedidoHandler) {
+			CancelarPedidoHandler cancelarPedidoHandler,
+			RegenerarPinPedidoHandler regenerarPinPedidoHandler) {
 
         this.realizarPedidoHandler = realizarPedidoHandler;
 		this.listarPedidosHandler = listarPedidosHandler;
@@ -60,6 +63,7 @@ public class PedidoControladorRest {
 		this.marcarPedidoListoHandler = marcarPedidoListoHandler;
 		this.entregarPedidoHandler = entregarPedidoHandler;
 		this.cancelarPedidoHandler = cancelarPedidoHandler;
+		this.regenerarPinPedidoHandler = regenerarPinPedidoHandler;
     }
 
     @Operation(
@@ -321,4 +325,34 @@ public class PedidoControladorRest {
                 )
         );
     }
+
+	@Operation(
+			summary = "Regenerar PIN del pedido",
+			description =
+					"Genera un nuevo PIN para un pedido LISTO "
+					+ "y solicita una nueva notificación"
+	)
+	@SecurityRequirement(
+			name = "autenticacionBearer"
+	)
+	@PostMapping(
+			"/{pedidoId}/pin/regeneracion"
+	)
+	public ResponseEntity<PedidoRespuestaDto>
+			regenerarPin(
+					@PathVariable Long pedidoId,
+					@AuthenticationPrincipal
+					UsuarioAutenticado
+							usuarioAutenticado) {
+
+		return ResponseEntity.ok(
+				regenerarPinPedidoHandler.ejecutar(
+						pedidoId,
+						usuarioAutenticado
+								.getUsuarioId(),
+						usuarioAutenticado
+								.getToken()
+				)
+		);
+	}
 }

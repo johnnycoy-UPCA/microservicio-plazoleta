@@ -20,6 +20,7 @@ import co.edu.clase.microservicio_plazoleta.dominio.casouso.MarcarPedidoListoCas
 import co.edu.clase.microservicio_plazoleta.dominio.api.ModificarPlatoServicioPuerto;
 import co.edu.clase.microservicio_plazoleta.dominio.api.ProcesarEventoPendienteServicioPuerto;
 import co.edu.clase.microservicio_plazoleta.dominio.api.RealizarPedidoServicioPuerto;
+import co.edu.clase.microservicio_plazoleta.dominio.api.RegenerarPinPedidoServicioPuerto;
 import co.edu.clase.microservicio_plazoleta.dominio.api.ValidarRestaurantePropietarioServicioPuerto;
 import co.edu.clase.microservicio_plazoleta.dominio.casouso.AsignarPedidoCasoUso;
 import co.edu.clase.microservicio_plazoleta.dominio.casouso.CambiarEstadoPlatoCasoUso;
@@ -29,6 +30,7 @@ import co.edu.clase.microservicio_plazoleta.dominio.casouso.CancelarPedidoCasoUs
 import co.edu.clase.microservicio_plazoleta.dominio.casouso.ModificarPlatoCasoUso;
 import co.edu.clase.microservicio_plazoleta.dominio.casouso.ProcesarEventoPendienteCasoUso;
 import co.edu.clase.microservicio_plazoleta.dominio.casouso.RealizarPedidoCasoUso;
+import co.edu.clase.microservicio_plazoleta.dominio.casouso.RegenerarPinPedidoCasoUso;
 import co.edu.clase.microservicio_plazoleta.dominio.casouso.ValidarRestaurantePropietarioCasoUso;
 import co.edu.clase.microservicio_plazoleta.dominio.modelo.ConfiguracionPin;
 import co.edu.clase.microservicio_plazoleta.dominio.spi.CategoriaPersistenciaPuerto;
@@ -284,7 +286,8 @@ public class BeansConfiguracion {
 
 		return new ConfiguracionPin(
 				propiedades.getDuracionMinutos(),
-				propiedades.getMaximoIntentos()
+				propiedades.getMaximoIntentos(),
+				propiedades.isPermitirRegeneracionVigente()
 		);
 	}
 
@@ -363,4 +366,35 @@ public class BeansConfiguracion {
                 relojAplicacion
         );
     }
+
+	@Bean
+	public RegenerarPinPedidoServicioPuerto
+			regenerarPinPedidoServicioPuerto(
+					PedidoPersistenciaPuerto
+							pedidoPersistenciaPuerto,
+					EmpleadoConsultaPuerto
+							empleadoConsultaPuerto,
+					ClienteContactoConsultaPuerto
+							clienteContactoConsultaPuerto,
+					NotificacionPedidoPuerto
+							notificacionPedidoPuerto,
+					GeneradorPinPuerto
+							generadorPinPuerto,
+					ProtectorPinPuerto
+							protectorPinPuerto,
+					ConfiguracionPin
+							configuracionPin,
+					Clock relojAplicacion) {
+
+		return new RegenerarPinPedidoCasoUso(
+				pedidoPersistenciaPuerto,
+				empleadoConsultaPuerto,
+				clienteContactoConsultaPuerto,
+				notificacionPedidoPuerto,
+				generadorPinPuerto,
+				protectorPinPuerto,
+				configuracionPin,
+				relojAplicacion
+		);
+	}
 }

@@ -26,7 +26,7 @@ public class PinPropiedades {
             value = 120,
             message =
                     "La duración del PIN no puede "
-                            + "superar 120 minutos"
+                    + "superar 120 minutos"
     )
     private int duracionMinutos = 30;
 
@@ -39,9 +39,10 @@ public class PinPropiedades {
             value = 10,
             message =
                     "El máximo de intentos no puede "
-                            + "superar 10"
+                    + "superar 10"
     )
     private int maximoIntentos = 5;
+    private boolean permitirRegeneracionVigente = false;
 
     public String getSecreto() {
         return secreto;
@@ -69,5 +70,13 @@ public class PinPropiedades {
             int maximoIntentos) {
 
         this.maximoIntentos = maximoIntentos;
+    }
+
+    public boolean isPermitirRegeneracionVigente() {
+        return permitirRegeneracionVigente;
+    }
+
+    public void setPermitirRegeneracionVigente(boolean permitirRegeneracionVigente) {
+        this.permitirRegeneracionVigente = permitirRegeneracionVigente;
     }
 }
