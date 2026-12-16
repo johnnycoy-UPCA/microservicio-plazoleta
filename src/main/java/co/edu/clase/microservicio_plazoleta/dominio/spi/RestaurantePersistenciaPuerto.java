@@ -16,6 +16,12 @@ public interface RestaurantePersistenciaPuerto {
             int tamano
     );
 
+    Pagina<Restaurante> listarPorPropietario(
+            Long propietarioId,
+            int pagina,
+            int tamano
+    );
+
     Restaurante guardar(Restaurante restaurante);
 
 }

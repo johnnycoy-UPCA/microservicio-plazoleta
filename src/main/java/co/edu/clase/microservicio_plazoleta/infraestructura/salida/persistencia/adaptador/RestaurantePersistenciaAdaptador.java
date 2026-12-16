@@ -11,7 +11,6 @@ import java.util.Optional;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-// import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,18 +18,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class RestaurantePersistenciaAdaptador
         implements RestaurantePersistenciaPuerto {
 
-    private final RestauranteJpaRepositorio
-            restauranteJpaRepositorio;
-
-    private final RestaurantePersistenciaMapeador
-            restaurantePersistenciaMapeador;
+    private final RestauranteJpaRepositorio restauranteJpaRepositorio;
+    private final RestaurantePersistenciaMapeador restaurantePersistenciaMapeador;
 
     public RestaurantePersistenciaAdaptador(
             RestauranteJpaRepositorio restauranteJpaRepositorio,
             RestaurantePersistenciaMapeador restaurantePersistenciaMapeador) {
 
         this.restauranteJpaRepositorio = restauranteJpaRepositorio;
-
         this.restaurantePersistenciaMapeador = restaurantePersistenciaMapeador;
     }
 
@@ -80,10 +75,6 @@ public class RestaurantePersistenciaAdaptador
                 PageRequest.of(
                         pagina,
                         tamano
-                        // Sort.by(
-                        //         Sort.Direction.ASC,
-                        //         "nombre"
-                        // )
                 );
 
         Page<RestauranteEntidad> paginaEntidades =
@@ -107,4 +98,41 @@ public class RestaurantePersistenciaAdaptador
                 paginaEntidades.isLast()
         );
     }
+
+	@Override
+	@Transactional(readOnly = true)
+	public Pagina<Restaurante> listarPorPropietario(
+			Long propietarioId,
+			int pagina,
+			int tamano) {
+
+		PageRequest solicitudPagina =
+				PageRequest.of(
+						pagina,
+						tamano
+				);
+
+		Page<RestauranteEntidad> resultado =
+				restauranteJpaRepositorio
+						.findByPropietarioIdOrderByIdAsc(
+								propietarioId,
+								solicitudPagina
+						);
+
+		return new Pagina<>(
+				resultado.getContent()
+						.stream()
+						.map(
+								restaurantePersistenciaMapeador
+										::aModelo
+						)
+						.toList(),
+				resultado.getNumber(),
+				resultado.getSize(),
+				resultado.getTotalElements(),
+				resultado.getTotalPages(),
+				resultado.isFirst(),
+				resultado.isLast()
+		);
+	}
 }

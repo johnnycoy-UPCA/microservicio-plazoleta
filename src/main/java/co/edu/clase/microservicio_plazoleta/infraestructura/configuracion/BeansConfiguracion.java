@@ -8,6 +8,7 @@ import co.edu.clase.microservicio_plazoleta.dominio.api.CrearRestauranteServicio
 import co.edu.clase.microservicio_plazoleta.dominio.api.EntregarPedidoServicioPuerto;
 import co.edu.clase.microservicio_plazoleta.dominio.api.ListarPedidosServicioPuerto;
 import co.edu.clase.microservicio_plazoleta.dominio.api.ListarPlatosServicioPuerto;
+import co.edu.clase.microservicio_plazoleta.dominio.api.ListarRestaurantesPropietarioServicioPuerto;
 import co.edu.clase.microservicio_plazoleta.dominio.api.ListarRestaurantesServicioPuerto;
 import co.edu.clase.microservicio_plazoleta.dominio.api.MarcarPedidoListoServicioPuerto;
 import co.edu.clase.microservicio_plazoleta.dominio.casouso.CrearPlatoCasoUso;
@@ -16,6 +17,7 @@ import co.edu.clase.microservicio_plazoleta.dominio.casouso.EntregarPedidoCasoUs
 import co.edu.clase.microservicio_plazoleta.dominio.casouso.ListarPedidosCasoUso;
 import co.edu.clase.microservicio_plazoleta.dominio.casouso.ListarPlatosCasoUso;
 import co.edu.clase.microservicio_plazoleta.dominio.casouso.ListarRestaurantesCasoUso;
+import co.edu.clase.microservicio_plazoleta.dominio.casouso.ListarRestaurantesPropietarioCasoUso;
 import co.edu.clase.microservicio_plazoleta.dominio.casouso.MarcarPedidoListoCasoUso;
 import co.edu.clase.microservicio_plazoleta.dominio.api.ModificarPlatoServicioPuerto;
 import co.edu.clase.microservicio_plazoleta.dominio.api.ProcesarEventoPendienteServicioPuerto;
@@ -25,8 +27,6 @@ import co.edu.clase.microservicio_plazoleta.dominio.api.ValidarRestaurantePropie
 import co.edu.clase.microservicio_plazoleta.dominio.casouso.AsignarPedidoCasoUso;
 import co.edu.clase.microservicio_plazoleta.dominio.casouso.CambiarEstadoPlatoCasoUso;
 import co.edu.clase.microservicio_plazoleta.dominio.casouso.CancelarPedidoCasoUso;
-// import co.edu.clase.microservicio_plazoleta.dominio.casouso.CrearPlatoCasoUso;
-// import co.edu.clase.microservicio_plazoleta.dominio.casouso.CrearRestauranteCasoUso;
 import co.edu.clase.microservicio_plazoleta.dominio.casouso.ModificarPlatoCasoUso;
 import co.edu.clase.microservicio_plazoleta.dominio.casouso.ProcesarEventoPendienteCasoUso;
 import co.edu.clase.microservicio_plazoleta.dominio.casouso.RealizarPedidoCasoUso;
@@ -45,7 +45,6 @@ import co.edu.clase.microservicio_plazoleta.dominio.spi.PlatoPersistenciaPuerto;
 import co.edu.clase.microservicio_plazoleta.dominio.spi.PropietarioConsultaPuerto;
 import co.edu.clase.microservicio_plazoleta.dominio.spi.ProtectorPinPuerto;
 import co.edu.clase.microservicio_plazoleta.dominio.spi.RestaurantePersistenciaPuerto;
-// import co.edu.clase.microservicio_plazoleta.dominio.spi.TrazabilidadRegistroPuerto;
 import co.edu.clase.microservicio_plazoleta.dominio.spi.TrazabilidadRegistroPuerto;
 
 import org.springframework.context.annotation.Bean;
@@ -73,10 +72,8 @@ public class BeansConfiguracion {
 
     @Bean("clienteUsuarios")
     public RestClient clienteUsuarios(
-        //     RestClient.Builder constructor,
 		UsuariosServicioPropiedades propiedades) {
 
-        // return constructor
         return RestClient.builder()
 			.baseUrl(propiedades.getUrlBase())
 			.build();
@@ -191,7 +188,6 @@ public class BeansConfiguracion {
 					PedidoPersistenciaPuerto pedidoPersistenciaPuerto,
 					PlatoPersistenciaPuerto platoPersistenciaPuerto,
 					RestaurantePersistenciaPuerto restaurantePersistenciaPuerto,
-					// TrazabilidadRegistroPuerto trazabilidadRegistroPuerto,
 					EventoPendientePersistenciaPuerto eventoPendientePersistenciaPuerto,
 					EventoSerializadorPuerto eventoSerializadorPuerto,
 					Clock relojAplicacion) {
@@ -200,7 +196,6 @@ public class BeansConfiguracion {
 			pedidoPersistenciaPuerto,
 			platoPersistenciaPuerto,
 			restaurantePersistenciaPuerto,
-			// trazabilidadRegistroPuerto,
 			eventoPendientePersistenciaPuerto,
 			eventoSerializadorPuerto,
 			relojAplicacion
@@ -395,6 +390,17 @@ public class BeansConfiguracion {
 				protectorPinPuerto,
 				configuracionPin,
 				relojAplicacion
+		);
+	}
+
+	@Bean
+	public ListarRestaurantesPropietarioServicioPuerto
+			listarRestaurantesPropietarioServicioPuerto(
+					RestaurantePersistenciaPuerto
+							restaurantePersistenciaPuerto) {
+
+		return new ListarRestaurantesPropietarioCasoUso(
+				restaurantePersistenciaPuerto
 		);
 	}
 }
