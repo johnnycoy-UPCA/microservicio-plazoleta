@@ -253,7 +253,11 @@ public final class MensajesError {
     public static final String PEDIDO_NO_PERTENECE_CLIENTE =
             "El pedido no pertenece al cliente autenticado";
 
-			
+	public static final String REGENERACION_PIN_NO_PERMITIDA =
+			"El PIN actual todavía está vigente "
+			+ "y conserva intentos disponibles";
+
+
     private MensajesError() {
         throw new IllegalStateException(
 			"No se permite crear instancias de una clase de constantes"

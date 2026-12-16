@@ -44,6 +44,7 @@ seguridad:
     secreto: ${PIN_SECRETO}
     duracion-minutos: ${PIN_DURACION_MINUTOS:30}
     maximo-intentos: ${PIN_MAXIMO_INTENTOS:5}
+    permitir-regeneracion-vigente: true
 
 outbox:
   despachador:

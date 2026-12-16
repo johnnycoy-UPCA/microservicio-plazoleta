@@ -71,6 +71,7 @@ public final class CodigosError {
     public static final String PIN_EXPIRADO = "PIN-005";
     public static final String PIN_INVALIDO = "PIN-006";
     public static final String PIN_INTENTOS_AGOTADOS = "PIN-007";
+    public static final String REGENERACION_PIN_NO_PERMITIDA = "PIN-008";
 
     private CodigosError() {
         throw new IllegalStateException(

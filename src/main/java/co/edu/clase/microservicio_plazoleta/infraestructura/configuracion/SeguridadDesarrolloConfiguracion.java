@@ -4,6 +4,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
@@ -29,6 +30,7 @@ public class SeguridadDesarrolloConfiguracion {
 			throws Exception {
 
         seguridadHttp
+			.cors(Customizer.withDefaults())
 			.authorizeHttpRequests(autorizacion -> autorizacion
 				.requestMatchers(
 					"/h2-console/**",
@@ -114,6 +116,14 @@ public class SeguridadDesarrolloConfiguracion {
                 .hasRole(
                         PerfilUsuario.CLIENTE.name()
                 )
+				.requestMatchers(
+						HttpMethod.POST,
+						ConstantesApi.API_PEDIDOS
+								+ "/*/pin/regeneracion"
+				)
+				.hasRole(
+						PerfilUsuario.EMPLEADO.name()
+				)
 				.anyRequest()
 				.authenticated()
 			)
@@ -127,7 +137,8 @@ public class SeguridadDesarrolloConfiguracion {
 					ConstantesApi.API_PEDIDOS + "/*/asignacion",
 					ConstantesApi.API_PEDIDOS + "/*/listo",
 					ConstantesApi.API_PEDIDOS + "/*/entrega",
-                    ConstantesApi.API_PEDIDOS + "/*/cancelacion"
+                    ConstantesApi.API_PEDIDOS + "/*/cancelacion",
+					ConstantesApi.API_PEDIDOS + "/*/pin/regeneracion"
 				)
 			)
 			.headers(encabezados -> encabezados
