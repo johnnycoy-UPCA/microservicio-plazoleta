@@ -68,6 +68,21 @@ public class SeguridadDesarrolloConfiguracion {
 						PerfilUsuario.PROPIETARIO.name()
 				)
 				.requestMatchers(
+						HttpMethod.GET,
+						ConstantesApi.API_RESTAURANTES + "/mis-restaurantes"
+				)
+				.hasRole(
+						PerfilUsuario.PROPIETARIO.name()
+				)
+
+				.requestMatchers(
+						HttpMethod.GET,
+						ConstantesApi.API_RESTAURANTES + "/propietario/*"
+				)
+				.hasRole(
+						PerfilUsuario.ADMINISTRADOR.name()
+				)
+				.requestMatchers(
 					HttpMethod.GET,
 					ConstantesApi.API_RESTAURANTES + "/**"
 				)
@@ -118,8 +133,7 @@ public class SeguridadDesarrolloConfiguracion {
                 )
 				.requestMatchers(
 						HttpMethod.POST,
-						ConstantesApi.API_PEDIDOS
-								+ "/*/pin/regeneracion"
+						ConstantesApi.API_PEDIDOS + "/*/pin/regeneracion"
 				)
 				.hasRole(
 						PerfilUsuario.EMPLEADO.name()

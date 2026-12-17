@@ -13,5 +13,11 @@ public interface RestauranteJpaRepositorio
         Page<RestauranteEntidad> 
             findByActivoTrueOrderByNombreAsc(
                 Pageable pageable
-        );
+            );
+
+        Page<RestauranteEntidad>
+                findByPropietarioIdOrderByIdAsc(
+                        Long propietarioId,
+                        Pageable paginacion
+                );
     }

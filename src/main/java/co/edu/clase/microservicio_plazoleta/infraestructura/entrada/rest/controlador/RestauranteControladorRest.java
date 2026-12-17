@@ -9,7 +9,9 @@ import co.edu.clase.microservicio_plazoleta.aplicacion.dto.solicitud.CrearRestau
 import co.edu.clase.microservicio_plazoleta.aplicacion.handler.CrearRestauranteHandler;
 import co.edu.clase.microservicio_plazoleta.aplicacion.handler.ListarPlatosHandler;
 import co.edu.clase.microservicio_plazoleta.aplicacion.handler.ListarRestaurantesHandler;
+import co.edu.clase.microservicio_plazoleta.aplicacion.handler.ListarRestaurantesPropietarioHandler;
 import co.edu.clase.microservicio_plazoleta.aplicacion.handler.ValidarRestaurantePropietarioHandler;
+import co.edu.clase.microservicio_plazoleta.dominio.modelo.Pagina;
 import co.edu.clase.microservicio_plazoleta.infraestructura.entrada.rest.seguridad.UsuarioAutenticado;
 import co.edu.clase.microservicio_plazoleta.util.constantes.ConstantesApi;
 import io.swagger.v3.oas.annotations.Operation;
@@ -41,17 +43,20 @@ public class RestauranteControladorRest {
     private final ListarRestaurantesHandler listarRestaurantesHandler;
     private final ListarPlatosHandler listarPlatosHandler;
     private final ValidarRestaurantePropietarioHandler validarRestaurantePropietarioHandler;
+    private final ListarRestaurantesPropietarioHandler listarRestaurantesPropietarioHandler;
 
     public RestauranteControladorRest(
             CrearRestauranteHandler crearRestauranteHandler,
             ListarRestaurantesHandler listarRestaurantesHandler,
             ListarPlatosHandler listarPlatosHandler,
-            ValidarRestaurantePropietarioHandler validarRestaurantePropietarioHandler) {
+            ValidarRestaurantePropietarioHandler validarRestaurantePropietarioHandler,
+            ListarRestaurantesPropietarioHandler listarRestaurantesPropietarioHandler) {
 
         this.crearRestauranteHandler = crearRestauranteHandler;
         this.listarRestaurantesHandler = listarRestaurantesHandler;
         this.listarPlatosHandler = listarPlatosHandler;
         this.validarRestaurantePropietarioHandler = validarRestaurantePropietarioHandler;
+        this.listarRestaurantesPropietarioHandler = listarRestaurantesPropietarioHandler;
     }
 
     @Operation(
@@ -253,6 +258,108 @@ public class RestauranteControladorRest {
                         restauranteId,
                         usuarioAutenticado.getUsuarioId()
                 )
+        );
+    }
+
+    @Operation(
+            summary = "Consultar mis restaurantes",
+            description =
+                    "Lista los restaurantes asociados "
+                    + "al propietario autenticado, "
+                    + "incluyendo activos e inactivos"
+    )
+    @SecurityRequirement(
+            name = "autenticacionBearer"
+    )
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "200",
+            description = "Restaurantes consultados"
+        ),
+        @ApiResponse(
+            responseCode = "400",
+            description = "Paginación inválida"
+        ),
+        @ApiResponse(
+            responseCode = "401",
+            description = "Autenticación requerida"
+        ),
+        @ApiResponse(
+            responseCode = "403",
+            description = "Perfil no autorizado"
+        )
+    })
+    @GetMapping("/mis-restaurantes")
+    public ResponseEntity<
+            Pagina<RestauranteRespuestaDto>>
+            listarMisRestaurantes(
+                    @AuthenticationPrincipal
+                    UsuarioAutenticado usuarioAutenticado,
+
+                    @RequestParam(defaultValue = "0")
+                    int pagina,
+
+                    @RequestParam(defaultValue = "10")
+                    int tamano) {
+
+        return ResponseEntity.ok(
+                listarRestaurantesPropietarioHandler
+                        .ejecutar(
+                                usuarioAutenticado
+                                        .getUsuarioId(),
+                                pagina,
+                                tamano
+                        )
+        );
+    }
+
+    @Operation(
+            summary = "Consultar restaurantes de un propietario",
+            description =
+                    "Permite al administrador consultar "
+                    + "los restaurantes asociados "
+                    + "a un propietario específico"
+    )
+    @SecurityRequirement(
+            name = "autenticacionBearer"
+    )
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "200",
+            description = "Restaurantes consultados"
+        ),
+        @ApiResponse(
+            responseCode = "400",
+            description = "Identificador o paginación inválidos"
+        ),
+        @ApiResponse(
+            responseCode = "401",
+            description = "Autenticación requerida"
+        ),
+        @ApiResponse(
+            responseCode = "403",
+            description = "Perfil no autorizado"
+        )
+    })
+    @GetMapping("/propietario/{propietarioId}")
+    public ResponseEntity<
+            Pagina<RestauranteRespuestaDto>>
+            listarRestaurantesDePropietario(
+                    @PathVariable Long propietarioId,
+
+                    @RequestParam(defaultValue = "0")
+                    int pagina,
+
+                    @RequestParam(defaultValue = "10")
+                    int tamano) {
+
+        return ResponseEntity.ok(
+                listarRestaurantesPropietarioHandler
+                        .ejecutar(
+                                propietarioId,
+                                pagina,
+                                tamano
+                        )
         );
     }
 }

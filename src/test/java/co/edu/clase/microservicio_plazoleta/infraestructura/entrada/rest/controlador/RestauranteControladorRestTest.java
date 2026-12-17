@@ -5,9 +5,16 @@ import co.edu.clase.microservicio_plazoleta.aplicacion.dto.solicitud.CrearRestau
 import co.edu.clase.microservicio_plazoleta.aplicacion.handler.CrearRestauranteHandler;
 import co.edu.clase.microservicio_plazoleta.aplicacion.handler.ListarPlatosHandler;
 import co.edu.clase.microservicio_plazoleta.aplicacion.handler.ListarRestaurantesHandler;
+import co.edu.clase.microservicio_plazoleta.aplicacion.handler.ListarRestaurantesPropietarioHandler;
 import co.edu.clase.microservicio_plazoleta.aplicacion.handler.ValidarRestaurantePropietarioHandler;
+import co.edu.clase.microservicio_plazoleta.dominio.excepcion.ExcepcionPlazoleta;
+import co.edu.clase.microservicio_plazoleta.dominio.modelo.Pagina;
 import co.edu.clase.microservicio_plazoleta.infraestructura.entrada.rest.manejador.ManejadorGlobalExcepciones;
+import co.edu.clase.microservicio_plazoleta.util.constantes.CodigosError;
 import co.edu.clase.microservicio_plazoleta.util.constantes.ConstantesApi;
+import co.edu.clase.microservicio_plazoleta.util.constantes.MensajesError;
+import co.edu.clase.microservicio_plazoleta.util.enumeraciones.CategoriaError;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,11 +27,13 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -39,6 +48,8 @@ class RestauranteControladorRestTest {
 	private ListarPlatosHandler listarPlatosHandler;
 	@Mock
 	private ValidarRestaurantePropietarioHandler validarRestaurantePropietarioHandler;
+	@Mock
+	private ListarRestaurantesPropietarioHandler listarRestaurantesPropietarioHandler;
 
     private MockMvc mockMvc;
     private ObjectMapper objectMapper;
@@ -50,7 +61,8 @@ class RestauranteControladorRestTest {
                         crearRestauranteHandler,
 						listarRestaurantesHandler,
 						listarPlatosHandler,
-						validarRestaurantePropietarioHandler
+						validarRestaurantePropietarioHandler,
+						listarRestaurantesPropietarioHandler
                 );
 
         LocalValidatorFactoryBean validador =
@@ -166,4 +178,263 @@ class RestauranteControladorRestTest {
 
         return respuesta;
     }
+
+	@Test
+	void debeListarRestaurantesDePropietario()
+			throws Exception {
+
+		RestauranteRespuestaDto restaurante =
+				crearRespuesta();
+
+		Pagina<RestauranteRespuestaDto> pagina =
+				new Pagina<>(
+						List.of(restaurante),
+						0,
+						10,
+						1,
+						1,
+						true,
+						true
+				);
+
+		when(
+				listarRestaurantesPropietarioHandler
+						.ejecutar(2L, 0, 10)
+		).thenReturn(pagina);
+
+		mockMvc.perform(
+						get(
+								ConstantesApi.API_RESTAURANTES
+										+ "/propietario/2"
+						)
+								.param("pagina", "0")
+								.param("tamano", "10")
+				)
+				.andExpect(status().isOk())
+				.andExpect(
+						jsonPath("$.contenido.length()")
+								.value(1)
+				)
+				.andExpect(
+						jsonPath("$.contenido[0].id")
+								.value(1)
+				)
+				.andExpect(
+						jsonPath("$.contenido[0].nombre")
+								.value("Restaurante Caribe")
+				)
+				.andExpect(
+						jsonPath("$.contenido[0].propietarioId")
+								.value(2)
+				)
+				.andExpect(
+						jsonPath("$.contenido[0].activo")
+								.value(true)
+				)
+				.andExpect(
+						jsonPath("$.paginaActual")
+								.value(0)
+				)
+				.andExpect(
+						jsonPath("$.tamanoPagina")
+								.value(10)
+				)
+				.andExpect(
+						jsonPath("$.totalElementos")
+								.value(1)
+				)
+				.andExpect(
+						jsonPath("$.totalPaginas")
+								.value(1)
+				);
+
+		verify(
+				listarRestaurantesPropietarioHandler
+		).ejecutar(2L, 0, 10);
+	}
+
+	@Test
+	void debeDevolverPaginaVaciaParaPropietarioSinRestaurantes()
+			throws Exception {
+
+		Pagina<RestauranteRespuestaDto> pagina =
+				new Pagina<>(
+						List.of(),
+						0,
+						10,
+						0,
+						0,
+						true,
+						true
+				);
+
+		when(
+				listarRestaurantesPropietarioHandler
+						.ejecutar(2L, 0, 10)
+		).thenReturn(pagina);
+
+		mockMvc.perform(
+						get(
+								ConstantesApi.API_RESTAURANTES
+										+ "/propietario/2"
+						)
+				)
+				.andExpect(status().isOk())
+				.andExpect(
+						jsonPath("$.contenido.length()")
+								.value(0)
+				)
+				.andExpect(
+						jsonPath("$.totalElementos")
+								.value(0)
+				)
+				.andExpect(
+						jsonPath("$.totalPaginas")
+								.value(0)
+				);
+
+		verify(
+				listarRestaurantesPropietarioHandler
+		).ejecutar(2L, 0, 10);
+	}
+
+	@Test
+	void debeRecibirPaginacionPersonalizada()
+			throws Exception {
+
+		Pagina<RestauranteRespuestaDto> pagina =
+				new Pagina<>(
+						List.of(),
+						2,
+						5,
+						0,
+						0,
+						false,
+						true
+				);
+
+		when(
+				listarRestaurantesPropietarioHandler
+						.ejecutar(2L, 2, 5)
+		).thenReturn(pagina);
+
+		mockMvc.perform(
+						get(
+								ConstantesApi.API_RESTAURANTES
+										+ "/propietario/2"
+						)
+								.param("pagina", "2")
+								.param("tamano", "5")
+				)
+				.andExpect(status().isOk())
+				.andExpect(
+						jsonPath("$.paginaActual")
+								.value(2)
+				)
+				.andExpect(
+						jsonPath("$.tamanoPagina")
+								.value(5)
+				);
+
+		verify(
+				listarRestaurantesPropietarioHandler
+		).ejecutar(2L, 2, 5);
+	}
+
+	@Test
+	void debeRechazarPaginaNegativa()
+			throws Exception {
+
+		when(
+				listarRestaurantesPropietarioHandler
+						.ejecutar(2L, -1, 10)
+		).thenThrow(
+				new ExcepcionPlazoleta(
+						CodigosError.PAGINA_INVALIDA,
+						MensajesError.PAGINA_INVALIDA,
+						CategoriaError.VALIDACION
+				)
+		);
+
+		mockMvc.perform(
+						get(
+								ConstantesApi.API_RESTAURANTES
+										+ "/propietario/2"
+						)
+								.param("pagina", "-1")
+				)
+				.andExpect(status().isBadRequest())
+				.andExpect(
+						jsonPath("$.codigo")
+								.value(
+										CodigosError.PAGINA_INVALIDA
+								)
+				)
+				.andExpect(
+						jsonPath("$.estado")
+								.value(400)
+				);
+	}
+
+	@Test
+	void debeRechazarTamanoInvalido()
+			throws Exception {
+
+		when(
+				listarRestaurantesPropietarioHandler
+						.ejecutar(2L, 0, 101)
+		).thenThrow(
+				new ExcepcionPlazoleta(
+						CodigosError.TAMANO_PAGINA_INVALIDO,
+						MensajesError.TAMANO_PAGINA_INVALIDO,
+						CategoriaError.VALIDACION
+				)
+		);
+
+		mockMvc.perform(
+						get(
+								ConstantesApi.API_RESTAURANTES
+										+ "/propietario/2"
+						)
+								.param("tamano", "101")
+				)
+				.andExpect(status().isBadRequest())
+				.andExpect(
+						jsonPath("$.codigo")
+								.value(
+										CodigosError
+												.TAMANO_PAGINA_INVALIDO
+								)
+				);
+	}
+
+	@Test
+	void debeRechazarPropietarioInvalido()
+			throws Exception {
+
+		when(
+				listarRestaurantesPropietarioHandler
+						.ejecutar(0L, 0, 10)
+		).thenThrow(
+				new ExcepcionPlazoleta(
+						CodigosError.SOLICITUD_INVALIDA,
+						MensajesError.SOLICITUD_INVALIDA,
+						CategoriaError.VALIDACION
+				)
+		);
+
+		mockMvc.perform(
+						get(
+								ConstantesApi.API_RESTAURANTES
+										+ "/propietario/0"
+						)
+				)
+				.andExpect(status().isBadRequest())
+				.andExpect(
+						jsonPath("$.codigo")
+								.value(
+										CodigosError.SOLICITUD_INVALIDA
+								)
+				);
+	}
 }
